@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPG Arena — OOP &amp; Procedural</title>
+  <!-- Foaia de stiluri pentru HUD-ul minimal fără depășiri de containere -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Link de accesibilitate pentru navigare rapidă cu tastatura -->
+  <a href="#arena-grid" class="skip-link">Sari la arenă</a>
+
+  <!-- BARA SUPERIOARĂ MINIMALĂ: Titlu + Controale rapide de Meci Nou + Info Paradigme -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11 5.25-.85 9-5.75 9-11V7l-9-5z"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+      </div>
+      <div>
+        <h1>RPG Arena</h1>
+        <p class="subtitle"><span class="tag-oop">OOP</span> + <span class="tag-proc">Procedural</span></p>
+      </div>
+    </div>
+
+    <!-- Formular compact de Joc Nou direct în bara de sus (fără câmpuri inutile) -->
+    <form id="new-game-form" class="topbar-controls">
+      <label class="sr-only" for="select-class">Clasă Erou</label>
+      <select id="select-class" name="clasa_erou" aria-label="Alege clasa eroului">
+        <option value="mag">Clasă: Mag</option>
+        <option value="razboinic">Clasă: Războinic</option>
+        <option value="arcas">Clasă: Arcaș</option>
+      </select>
+
+      <label class="sr-only" for="select-diff">Dificultate</label>
+      <select id="select-diff" name="dificultate" aria-label="Alege dificultatea">
+        <option value="usor">Ușor</option>
+        <option value="normal" selected>Normal</option>
+        <option value="greu">Greu</option>
+      </select>
+
+      <button type="submit" class="btn btn-primary">Arenă Nouă</button>
+
+      <button type="button" id="btn-arch-modal" class="btn btn-ghost">
+        Info Paradigme
+      </button>
+    </form>
+  </header>
+
+  <!-- LAYOUT MINIMAL ÎN 3 COLOANE ECHILIBRATE -->
+  <main class="layout">
+
+    <!-- COLOANA STÂNGA: HUD Minimal Erou & Inventar (Paradigma OOP) -->
+    <aside class="panel" aria-labelledby="heading-hero">
+      <div class="panel-title-row">
+        <h2 id="heading-hero">Erou Activ</h2>
+        <span class="pill pill-oop">OOP</span>
+      </div>
+
+      <!-- Card Erou simplificat -->
+      <div class="hero-card">
+        <div class="hero-head">
+          <div class="hero-avatar" id="hero-avatar" aria-hidden="true"></div>
+          <div class="hero-meta">
+            <div class="hero-name-line">
+              <h3 id="hero-name">Lyra Arhimaga</h3>
+              <span class="level-tag" id="hero-level">Niv. 1</span>
+            </div>
+            <span class="class-sub" id="hero-oop-class">Mag</span>
+          </div>
+        </div>
+
+        <!-- Bare curate de Viață și Mana -->
+        <div class="bars">
+          <div class="bar-block">
+            <div class="bar-row">
+              <span>Viață</span>
+              <strong id="hero-hp-text">105 / 105</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill fill-hp" id="hero-hp-bar"></div>
+            </div>
+          </div>
+
+          <div class="bar-block">
+            <div class="bar-row">
+              <span>Mana</span>
+              <strong id="hero-mana-text">110 / 110</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill fill-mana" id="hero-mana-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Atribute pe un singur rând curat, fără text rupt pe 2 linii -->
+        <div class="stats-row">
+          <div class="stat-cell">
+            <span>Atac</span>
+            <strong id="hero-atk">24</strong>
+          </div>
+          <div class="stat-cell">
+            <span>Armură</span>
+            <strong id="hero-arm">3</strong>
+          </div>
+          <div class="stat-cell">
+            <span>Scut</span>
+            <strong id="hero-shield">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span>Rază</span>
+            <strong id="hero-range">3</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventar minimal -->
+      <div class="sub-block">
+        <div class="sub-header">
+          <h3>Inventar</h3>
+          <span>Click pt. folosire</span>
+        </div>
+        <div id="inventory-list" class="inventory-list"></div>
+      </div>
+
+      <!-- Lista compactă a inamicilor rămași -->
+      <div class="sub-block">
+        <div class="sub-header">
+          <h3>Inamici</h3>
+          <span id="enemies-count-label">0 activi</span>
+        </div>
+        <div id="enemies-strip" class="enemies-list"></div>
+      </div>
+    </aside>
+
+    <!-- COLOANA CENTRALĂ: Tabla de Joc 2D (Generator Procedural + A*) -->
+    <section class="panel panel-arena" aria-labelledby="heading-arena">
+      <div class="arena-top">
+        <div class="arena-info">
+          <h2 id="heading-arena">Hartă Procedurală</h2>
+          <span class="meta-chip">Tura <strong id="turn-counter">1</strong></span>
+          <span class="meta-chip">Seed <strong id="seed-display">-</strong></span>
+        </div>
+
+        <!-- Cele 3 acțiuni esențiale ale jucătorului -->
+        <div class="arena-actions">
+          <button type="button" id="btn-toggle-ability" class="btn btn-ability" aria-pressed="false">
+            <span id="ability-btn-label">Abilitate (E)</span>
+          </button>
+          <button type="button" id="btn-wait" class="btn btn-ghost" title="+12 Mana și +5 Scut">
+            Așteaptă (R)
+          </button>
+          <button type="button" id="btn-autoplay" class="btn btn-proc" aria-pressed="false">
+            Auto-Simulare
+          </button>
+        </div>
+      </div>
+
+      <!-- Mesaj scurt de stare -->
+      <div id="status-toast" class="status-bar" role="status" aria-live="polite">
+        Click pe o celulă pentru deplasare (WASD) sau pe un inamic aflat în rază.
+      </div>
+
+      <!-- Grila 15x11 -->
+      <div class="board-frame">
+        <div id="arena-grid" class="arena-grid" role="grid" aria-label="Arenă 15 pe 11"></div>
+
+        <!-- Ecran final Victorie / Înfrângere -->
+        <div id="game-over-overlay" class="overlay hidden">
+          <div class="overlay-card">
+            <h3 id="game-over-title">VICTORIE!</h3>
+            <p id="game-over-subtitle"></p>
+            <button type="button" id="btn-restart-overlay" class="btn btn-primary">Meci Nou</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legendă minimală pe un singur rând -->
+      <div class="legend">
+        <span><i class="dot dot-shrine"></i> Sanctuar (+HP)</span>
+        <span><i class="dot dot-chest"></i> Cufăr (Item)</span>
+        <span><i class="dot dot-lava"></i> Lavă (-10 HP)</span>
+        <span><i class="dot dot-range"></i> Rază Atac</span>
+        <span><i class="dot dot-astar"></i> Traseu A*</span>
+      </div>
+    </section>
+
+    <!-- COLOANA DREAPTA: Trace Minimal OOP vs Procedural -->
+    <aside class="panel" aria-labelledby="heading-trace">
+      <div class="panel-title-row">
+        <h2 id="heading-trace">Monitor Paradigme</h2>
+        <span class="pill pill-proc">Live</span>
+      </div>
+
+      <!-- Raport vizual OOP vs Procedural -->
+      <div class="meter-box">
+        <div class="meter-row">
+          <span class="txt-oop">OOP: <strong id="count-oop">0</strong></span>
+          <span class="txt-proc">Procedural: <strong id="count-proc">0</strong></span>
+        </div>
+        <div class="dual-bar">
+          <div id="bar-oop-ratio" class="dual-oop" style="width: 50%"></div>
+          <div id="bar-proc-ratio" class="dual-proc" style="width: 50%"></div>
+        </div>
+      </div>
+
+      <!-- Doar 3 indicatori statistici esențiali, aerisiți -->
+      <div class="kpi-row">
+        <div class="kpi-cell">
+          <span>Damage</span>
+          <strong id="stat-dmg-dealt">0</strong>
+        </div>
+        <div class="kpi-cell">
+          <span>Critic</span>
+          <strong id="stat-crit">0%</strong>
+        </div>
+        <div class="kpi-cell">
+          <span>Scor</span>
+          <strong id="stat-score">0</strong>
+        </div>
+      </div>
+
+      <!-- Jurnal cu filtre pe rând separat (zero suprapuneri!) -->
+      <div class="log-wrapper">
+        <div class="filter-tabs" role="tablist" aria-label="Filtru paradigmă">
+          <button type="button" class="tab-btn active" data-filter="all">Toate</button>
+          <button type="button" class="tab-btn" data-filter="OOP">OOP</button>
+          <button type="button" class="tab-btn" data-filter="PROCEDURAL">Procedural</button>
+        </div>
+
+        <div id="battle-log" class="battle-log" aria-live="polite"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- FERESTRĂ MODALĂ EXPLICATIVĂ PENTRU PROFESOR -->
+  <div id="arch-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Separarea celor 2 Paradigme în Proiect</h2>
+        <button type="button" id="btn-close-modal" class="btn-close" aria-label="Închide">&times;</button>
+      </div>
+      <div class="modal-grid">
+        <div class="modal-col col-oop">
+          <h3>1. OOP (<code>oop_engine/</code>)</h3>
+          <ul>
+            <li><strong>Abstractizare:</strong> Clasele abstracte <code>Entitate(ABC)</code> și <code>Obiect(ABC)</code>.</li>
+            <li><strong>Încapsulare:</strong> Atribute protejate/private validate prin <code>@property</code>.</li>
+            <li><strong>Moștenire:</strong> <code>Entitate &rarr; Erou / Monstru</code> și cele 6 subclase concrete.</li>
+            <li><strong>Polimorfism:</strong> <code>abilitate_speciala()</code> și <code>Obiect.aplica()</code>.</li>
+            <li><strong>Compunere:</strong> <code>Erou</code> conține un obiect <code>Inventar</code>.</li>
+          </ul>
+        </div>
+        <div class="modal-col col-proc">
+          <h3>2. Procedural (<code>procedural_engine/</code>)</h3>
+          <ul>
+            <li><strong>Zero Clase:</strong> Scris 100% cu funcții/proceduri și matrici 2D / dicționare.</li>
+            <li><strong>Generare Hartă:</strong> Săpare camere, coridoare L și validare BFS.</li>
+            <li><strong>Pathfinding A*:</strong> <code>gaseste_drum_astar()</code> + linie vizuală Bresenham.</li>
+            <li><strong>Statistici &amp; MergeSort:</strong> <code>sorteaza_evenimente_mergesort()</code> scris manual.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

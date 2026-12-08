@@ -1,0 +1,834 @@
+/* ==========================================================================
+   STILURI MINIMALE HUD — RPG ARENA (OOP + PROCEDURAL)
+   Proiectat cu `min-width: 0` pe toate coloanele flex/grid pentru a preveni
+   orice depășire (overflow) a elementelor în afara panourilor.
+   ========================================================================== */
+
+:root {
+  --bg-app: #0b0f17;
+  --bg-panel: #111826;
+  --bg-surface: #172033;
+  --border: #24324d;
+
+  --text-main: #f1f5f9;
+  --text-dim: #94a3b8;
+
+  /* Culori semantice pentru cele două paradigme */
+  --oop: #c084fc;
+  --oop-soft: rgba(192, 132, 252, 0.14);
+  --proc: #2dd4bf;
+  --proc-soft: rgba(45, 212, 191, 0.14);
+
+  --hp: #ef4444;
+  --mana: #3b82f6;
+  --warn: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  background: var(--bg-app);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+/* Utilitar accesibilitate pentru cititoare de ecran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--proc);
+  color: #000;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 12px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--proc);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   BARA SUPERIOARĂ MINIMALĂ
+   ========================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--proc);
+}
+.brand-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.brand h1 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.subtitle {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+.tag-oop { color: var(--oop); font-weight: 600; }
+.tag-proc { color: var(--proc); font-weight: 600; }
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   BUTOANE CURATE ȘI UNIFORME
+   ========================================================================== */
+.btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #7c3aed;
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #8b5cf6;
+}
+
+.btn-ghost {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: #475569;
+}
+
+.btn-ability {
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.4);
+}
+.btn-ability[aria-pressed="true"] {
+  background: #2563eb;
+  color: #fff;
+  border-color: #60a5fa;
+}
+
+.btn-proc {
+  background: var(--proc-soft);
+  color: var(--proc);
+  border-color: rgba(45, 212, 191, 0.4);
+}
+.btn-proc[aria-pressed="true"] {
+  background: var(--proc);
+  color: #081018;
+}
+
+/* ==========================================================================
+   LAYOUT PRINCIPAL 3 COLOANE (FĂRĂ OVERFLOW)
+   ========================================================================== */
+.layout {
+  display: grid;
+  grid-template-columns: 270px minmax(520px, 1fr) 300px;
+  gap: 14px;
+  padding: 14px 18px;
+  max-width: 1480px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (max-width: 1180px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  min-width: 0; /* Previne orice ieșire din grilă */
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.panel-title-row h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pill-oop {
+  background: var(--oop-soft);
+  color: var(--oop);
+}
+.pill-proc {
+  background: var(--proc-soft);
+  color: var(--proc);
+}
+
+/* ==========================================================================
+   PANOU STÂNGA: CARD EROU, INVENTAR ȘI INAMICI
+   ========================================================================== */
+.hero-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hero-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--oop-soft);
+  color: var(--oop);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.hero-avatar svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hero-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.hero-name-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hero-name-line h3 {
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.level-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--warn);
+  background: rgba(245, 158, 11, 0.14);
+  padding: 1px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.class-sub {
+  font-size: 0.76rem;
+  color: var(--oop);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.bar-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+.bar-row strong {
+  color: var(--text-main);
+}
+.bar-track {
+  height: 7px;
+  background: var(--bg-app);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  transition: width 180ms ease;
+}
+.fill-hp { background: var(--hp); }
+.fill-mana { background: var(--mana); }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.stat-cell {
+  background: var(--bg-app);
+  border-radius: 6px;
+  padding: 5px 3px;
+  text-align: center;
+}
+.stat-cell span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+.stat-cell strong {
+  font-size: 0.88rem;
+}
+
+/* Sub-blocuri Inventar & Inamici */
+.sub-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sub-header h3 {
+  font-size: 0.83rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sub-header span {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.inventory-list,
+.enemies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inv-btn {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 9px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.inv-btn:hover:not(:disabled) {
+  border-color: var(--oop);
+}
+.inv-btn small {
+  color: var(--text-dim);
+  font-size: 0.73rem;
+}
+
+.enemy-row {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 9px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.79rem;
+  cursor: pointer;
+}
+.enemy-row.in-range {
+  border-color: var(--warn);
+}
+.enemy-row.dead {
+  opacity: 0.35;
+  cursor: default;
+}
+.enemy-hp {
+  font-weight: 700;
+  color: #fca5a5;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   PANOU CENTRAL: ARENA TACTICĂ 15x11
+   ========================================================================== */
+.arena-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.arena-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arena-info h2 {
+  font-size: 0.95rem;
+}
+.meta-chip {
+  font-size: 0.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--text-dim);
+}
+.meta-chip strong {
+  color: var(--text-main);
+}
+
+.arena-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.status-bar {
+  background: var(--bg-surface);
+  border-left: 3px solid var(--proc);
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 0.81rem;
+  color: var(--text-dim);
+}
+.status-bar.is-error {
+  border-left-color: var(--hp);
+  color: #fca5a5;
+}
+
+.board-frame {
+  position: relative;
+  background: #080c13;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.arena-grid {
+  display: grid;
+  grid-template-columns: repeat(15, 40px);
+  grid-template-rows: repeat(11, 40px);
+  gap: 3px;
+  user-select: none;
+}
+
+.cell {
+  position: relative;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  background: #131c2e;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cell-wall {
+  background: #090d14;
+  border-color: transparent;
+  cursor: default;
+}
+.cell-pillar {
+  background: #1e293b;
+  border-color: #334155;
+  color: #64748b;
+  cursor: default;
+}
+.cell-floor:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.cell-lava {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+.cell-shrine {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+.cell-chest {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.cell-in-range {
+  background-color: rgba(192, 132, 252, 0.1);
+  border-color: rgba(192, 132, 252, 0.28);
+}
+
+.cell-astar-preview::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--proc);
+  position: absolute;
+}
+
+.cell-hero {
+  background: rgba(168, 85, 247, 0.3);
+  border: 2px solid var(--oop);
+  color: #f3e8ff;
+}
+
+.cell-enemy {
+  background: rgba(239, 68, 68, 0.25);
+  border: 1.5px solid #f87171;
+  color: #fecaca;
+}
+.cell-enemy.cell-targetable {
+  border: 2px solid var(--warn);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+}
+
+.unit-svg { width: 20px; height: 20px; }
+.tile-svg { width: 15px; height: 15px; opacity: 0.85; }
+
+.unit-mini-hp {
+  position: absolute;
+  bottom: 2px;
+  left: 3px;
+  right: 3px;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.unit-mini-hp > span {
+  display: block;
+  height: 100%;
+  background: #22c55e;
+}
+.cell-enemy .unit-mini-hp > span {
+  background: var(--hp);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 12, 19, 0.86);
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  z-index: 10;
+}
+.overlay-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--oop);
+  border-radius: 12px;
+  padding: 20px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.dot-shrine { background: #10b981; }
+.dot-chest { background: #f59e0b; }
+.dot-lava { background: #ef4444; }
+.dot-range { background: var(--oop); }
+.dot-astar { background: var(--proc); border-radius: 50%; }
+
+/* ==========================================================================
+   PANOU DREAPTA: MONITOR PARADIGME & JURNAL FĂRĂ SUPRAPUNERI
+   ========================================================================== */
+.meter-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px;
+}
+.meter-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  margin-bottom: 6px;
+}
+.txt-oop { color: var(--oop); }
+.txt-proc { color: var(--proc); }
+
+.dual-bar {
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: var(--bg-app);
+}
+.dual-oop { background: var(--oop); transition: width 200ms ease; }
+.dual-proc { background: var(--proc); transition: width 200ms ease; }
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.kpi-cell {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 6px;
+  text-align: center;
+}
+.kpi-cell span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+.kpi-cell strong {
+  font-size: 0.94rem;
+}
+
+.log-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Segmented tabs pe toată lățimea — nu se mai înghesuie niciodată cu titlul! */
+.filter-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--bg-app);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.tab-btn {
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
+.battle-log {
+  max-height: 370px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.log-item {
+  background: var(--bg-surface);
+  border-left: 3px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 0.77rem;
+  overflow-wrap: anywhere;
+}
+.log-item.is-oop { border-left-color: var(--oop); }
+.log-item.is-proc { border-left-color: var(--proc); }
+
+.log-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.is-oop .log-tag { color: var(--oop); }
+.is-proc .log-tag { color: var(--proc); }
+.log-turn { color: var(--text-dim); flex-shrink: 0; }
+
+/* ==========================================================================
+   MODAL EXPLICATIV
+   ========================================================================== */
+.hidden {
+  display: none !important;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 14, 0.8);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 200;
+}
+.modal-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-width: 780px;
+  width: 100%;
+  padding: 20px;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.modal-header h2 {
+  font-size: 1.05rem;
+}
+.btn-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 680px) {
+  .modal-grid { grid-template-columns: 1fr; }
+}
+.modal-col {
+  background: var(--bg-surface);
+  border-radius: 8px;
+  padding: 14px;
+}
+.col-oop { border: 1px solid rgba(192, 132, 252, 0.35); }
+.col-proc { border: 1px solid rgba(45, 212, 191, 0.35); }
+.modal-col h3 { font-size: 0.92rem; margin-bottom: 8px; }
+.col-oop h3 { color: var(--oop); }
+.col-proc h3 { color: var(--proc); }
+.modal-col ul {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+.modal-col strong { color: var(--text-main); }
